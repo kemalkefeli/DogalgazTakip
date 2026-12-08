@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "com.kemalkefeli.dogalgaztakip"
-    compileSdk = 37
+    // Compose 1.13 / foundation 37.1 alt sürümünü istiyor.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.kemalkefeli.dogalgaztakip"
