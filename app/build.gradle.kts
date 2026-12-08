@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.kemalkefeli.dogalgaztakip"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.kemalkefeli.dogalgaztakip"
