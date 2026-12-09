@@ -103,6 +103,8 @@ fun GradyanCizgiGrafik(
     esik: Double? = null,
     vurgular: List<Boolean> = emptyList(),
     vurguRengi: Color = cizgiRengi,
+    /** Noktaların yatay konumu (ör. gün sayısı); verilmezse eşit aralıklı dizilir. */
+    xKonumlari: List<Double>? = null,
 ) {
     if (degerler.isEmpty()) return
     val ciz = remember { Animatable(0f) }
@@ -117,8 +119,12 @@ fun GradyanCizgiGrafik(
         val h = size.height - ust - alt
         val w = size.width - 2 * yan
         fun y(d: Double) = (ust + h - ((d - enKucuk) / (enBuyuk - enKucuk) * h)).toFloat()
+        val xler = xKonumlari?.takeIf { it.size == degerler.size }
+            ?: degerler.indices.map { it.toDouble() }
+        val xMin = xler.min()
+        val xAralik = xler.max() - xMin
         val noktalar = degerler.mapIndexed { i, d ->
-            val x = if (degerler.size == 1) size.width / 2 else yan + w * i / (degerler.size - 1)
+            val x = if (xAralik <= 0.0) size.width / 2 else yan + (w * (xler[i] - xMin) / xAralik).toFloat()
             Offset(x, y(d))
         }
 
@@ -164,10 +170,10 @@ fun GradyanCizgiGrafik(
             drawPath(cizgi, cizgiRengi, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
             noktalar.forEachIndexed { i, n ->
                 val vurgu = vurgular.getOrElse(i) { false }
-                if (vurgu || i == noktalar.lastIndex) {
-                    drawCircle(noktaIcRengi, 5.dp.toPx(), n)
-                    drawCircle(if (vurgu) vurguRengi else cizgiRengi, 5.dp.toPx(), n, style = Stroke(3.dp.toPx()))
-                }
+                // Her okuma aralığı bir nokta; son nokta ve vurgulular biraz daha büyük.
+                val r = if (vurgu || i == noktalar.lastIndex) 5.dp.toPx() else 3.5.dp.toPx()
+                drawCircle(noktaIcRengi, r, n)
+                drawCircle(if (vurgu) vurguRengi else cizgiRengi, r, n, style = Stroke(2.5.dp.toPx()))
             }
         }
     }

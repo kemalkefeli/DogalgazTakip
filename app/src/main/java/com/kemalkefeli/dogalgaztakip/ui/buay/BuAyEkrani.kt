@@ -285,6 +285,8 @@ private fun GunlukGrafikKarti(d: BuAyDurumu) {
                 esik = esik,
                 vurgular = seri.map { esik != null && it.m3Gun > esik },
                 vurguRengi = g.asim,
+                // Okumalar düzensiz aralıklı: noktalar tarihe göre yerleşir.
+                xKonumlari = seri.map { it.tarih.toEpochDay().toDouble() },
                 modifier = Modifier.fillMaxWidth().height(140.dp),
             )
             Spacer(Modifier.height(6.dp))
