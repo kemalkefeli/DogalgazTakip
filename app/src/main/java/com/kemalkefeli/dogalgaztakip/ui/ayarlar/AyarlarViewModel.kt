@@ -48,7 +48,6 @@ class AyarlarViewModel(
         it.copy(ilKodu = il.kod, dagitimSirketiId = sirketler.singleOrNull()?.id)
     }
 
-    fun birimFiyat(tlM3: Double?) = abonelikDegistir { it.copy(birimFiyatOverrideTLm3 = tlM3) }
 
     fun bildirimAcik(acik: Boolean) {
         viewModelScope.launch { ayarlarDeposu.bildirimAcik(acik) }

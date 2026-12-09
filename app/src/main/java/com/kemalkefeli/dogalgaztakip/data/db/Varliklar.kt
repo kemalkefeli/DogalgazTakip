@@ -17,7 +17,7 @@ data class AbonelikEntity(
     val ilKodu: Int,
     /** Sorulmaz; ilde tek şirket varsa otomatik atanır. Kademe hesabına etkisi yok, yalnız fiyat için. */
     val dagitimSirketiId: String?,
-    /** Kullanıcı son faturasından girerse (TL/m³); null ise tarife tablosu kullanılır. */
+    /** Kullanılmıyor (fiyat TL/kWh ve aylık değişiyor, tarife tablosundan gelir). Şema göçü olmasın diye duruyor. */
     val birimFiyatOverrideTLm3: Double?,
     /**
      * Kullanılmıyor: okuma günü sabit olmadığı için faturalardan türetiliyor (OkumaDonemi).
