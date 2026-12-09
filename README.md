@@ -8,7 +8,7 @@ yalnız bireysel aboneler.
 
 | Modül | İçerik |
 |---|---|
-| `domain/` | Saf Kotlin (JVM). Hesap motoru sözleşmesi (`hesap/HesapMotoru.kt`), basit tüketim hesapları, `tariffs.json` modeli, 81 il listesi. Android'siz test edilir. |
+| `domain/` | Saf Kotlin (JVM). Hesap motoru (`hesap/`: sözleşme `HesapMotoru.kt`, kademe/fatura `KademeliFaturaHesaplayici`, dönem sonu tahmini `DogrusalTuketimTahmincisi`; Ankara faturalarıyla test edilir), basit tüketim hesapları, `tariffs.json` modeli, 81 il listesi. Android'siz test edilir. |
 | `app/` | Jetpack Compose + Material 3 arayüz, Room veritabanı, DataStore ayarları, gömülü `assets/tariffs.json`. |
 
 `app` içinde:

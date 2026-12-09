@@ -25,6 +25,22 @@ data class TarifeTablosu(
     fun sirketler(ilKodu: Int): List<DagitimSirketi> =
         distributors.filter { ilKodu in it.iller }
 
+    /** Verilen id'li şirket; id yoksa ilde tek şirket varsa o. */
+    fun sirket(ilKodu: Int, id: String?): DagitimSirketi? {
+        val ildekiler = sirketler(ilKodu)
+        return if (id != null) ildekiler.firstOrNull { it.id == id } else ildekiler.singleOrNull()
+    }
+
+    /** O ayın sonunda yürürlükte olan toptan fiyat. */
+    fun toptanFiyat(ay: YearMonth): ToptanFiyat? {
+        val aySonu = ay.atEndOfMonth().toString()
+        return wholesale.filter { it.yururlukTarihi <= aySonu }.maxByOrNull { it.yururlukTarihi }
+    }
+
+    /** Perakende K2 − K1 farkı (TL/kWh) = (toptan K2 − toptan K1) / 10,64. */
+    fun k2FarkTLkWh(ay: YearMonth): Double? =
+        toptanFiyat(ay)?.let { (it.kademe2 - it.kademe1) / rules.k2FarkKwhBolen }
+
     companion object {
         val json = Json { ignoreUnknownKeys = true }
         fun coz(metin: String): TarifeTablosu = json.decodeFromString(serializer(), metin)
