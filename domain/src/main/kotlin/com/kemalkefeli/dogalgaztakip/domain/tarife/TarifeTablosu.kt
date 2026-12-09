@@ -4,6 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+import kotlin.math.pow
 
 /**
  * tariffs.json modeli. Dosya uzaktan güncellenir (ayrı adım); ilk sürüm uygulamaya gömülüdür.
@@ -65,18 +67,36 @@ data class DagitimSirketi(
     val kdvOrani: Double = 0.20,
 ) {
     /**
-     * O ayın K1 fiyatı. Ay henüz açıklanmadıysa (ör. dönem Ocak'a taşıyor) en yakın önceki ayın
-     * fiyatı en fazla [EN_FAZLA_DEVIR_AY] ay ileri taşınır ve `kesin = false` döner.
+     * O ayın K1 fiyatı. Ay henüz açıklanmadıysa (ör. dönem Ocak'a taşıyor) en yakın önceki
+     * açıklanmış ayın fiyatından, son [ARTIS_PENCERESI] aylık artışın ortalama yüzdesiyle ileri
+     * tahmin edilir (en fazla [EN_FAZLA_DEVIR_AY] ay) ve `kesin = false` döner. Artış hesaplanacak
+     * kadar veri yoksa önceki ayın fiyatı aynen kullanılır.
      */
     fun k1Fiyat(ay: YearMonth): AylikFiyat? {
         k1FiyatTLkWh[ay.toString()]?.let { return AylikFiyat(it, kesin = true) }
-        return (1..EN_FAZLA_DEVIR_AY).firstNotNullOfOrNull { geri ->
-            k1FiyatTLkWh[ay.minusMonths(geri.toLong()).toString()]
-        }?.let { AylikFiyat(it, kesin = false) }
+        val (sonAy, sonFiyat) = (1..EN_FAZLA_DEVIR_AY).firstNotNullOfOrNull { geri ->
+            val a = ay.minusMonths(geri.toLong())
+            k1FiyatTLkWh[a.toString()]?.let { a to it }
+        } ?: return null
+        val artis = ortalamaAylikArtis(sonAy) ?: 0.0
+        val fark = ChronoUnit.MONTHS.between(sonAy, ay).toInt()
+        return AylikFiyat(sonFiyat * (1 + artis).pow(fark), kesin = false)
+    }
+
+    /** [sonAy] dahil geriye doğru ardışık ayların fiyat değişimlerinin ortalaması (0,004 = %0,4). */
+    fun ortalamaAylikArtis(sonAy: YearMonth): Double? {
+        val degisimler = (0 until ARTIS_PENCERESI).mapNotNull { geri ->
+            val a = sonAy.minusMonths(geri.toLong())
+            val simdi = k1FiyatTLkWh[a.toString()]
+            val once = k1FiyatTLkWh[a.minusMonths(1).toString()]
+            if (simdi != null && once != null && once > 0) simdi / once - 1 else null
+        }
+        return degisimler.takeIf { it.isNotEmpty() }?.average()
     }
 
     companion object {
         const val EN_FAZLA_DEVIR_AY = 3
+        const val ARTIS_PENCERESI = 5
     }
 }
 

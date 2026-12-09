@@ -62,10 +62,10 @@ class TahminTest {
         assertFalse(t.kademe2Bekleniyor)
         val fatura = t.tahminiFatura!!
         assertFalse(fatura.kademe2Var)
-        // Ocak fiyatı tabloda yok → Aralık fiyatıyla tahmin edilir, tutar TAHMINI.
+        // Ocak fiyatı tabloda yok → Aralık fiyatı + son aylık artışların ortalaması, tutar TAHMINI.
         assertNotNull(fatura.odenecekTL)
         assertEquals(TutarKesinligi.TAHMINI, fatura.tutarKesinlik)
-        assertEquals(fatura.parcalar[0].birimFiyatTLkWh!!, fatura.parcalar[1].birimFiyatTLkWh!!, 1e-12)
+        assertTrue(fatura.parcalar[1].birimFiyatTLkWh!! > fatura.parcalar[0].birimFiyatTLkWh!!)
     }
 
     @Test
