@@ -3,6 +3,7 @@ package com.kemalkefeli.dogalgaztakip.domain
 import com.kemalkefeli.dogalgaztakip.domain.hesap.DogrusalTuketimTahmincisi
 import com.kemalkefeli.dogalgaztakip.domain.hesap.Kademe
 import com.kemalkefeli.dogalgaztakip.domain.hesap.Takvim
+import com.kemalkefeli.dogalgaztakip.domain.hesap.TutarKesinligi
 import com.kemalkefeli.dogalgaztakip.domain.model.SayacOkumasi
 import com.kemalkefeli.dogalgaztakip.domain.tarife.TarifeTablosu
 import org.junit.Assert.assertEquals
@@ -61,8 +62,10 @@ class TahminTest {
         assertFalse(t.kademe2Bekleniyor)
         val fatura = t.tahminiFatura!!
         assertFalse(fatura.kademe2Var)
-        // Ocak fiyatı tabloda yok → TL hesaplanamaz ama kademe belli.
-        assertNull(fatura.faturaToplamiTL)
+        // Ocak fiyatı tabloda yok → Aralık fiyatıyla tahmin edilir, tutar TAHMINI.
+        assertNotNull(fatura.odenecekTL)
+        assertEquals(TutarKesinligi.TAHMINI, fatura.tutarKesinlik)
+        assertEquals(fatura.parcalar[0].birimFiyatTLkWh!!, fatura.parcalar[1].birimFiyatTLkWh!!, 1e-12)
     }
 
     @Test

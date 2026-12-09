@@ -24,6 +24,7 @@ class KademeliFaturaHesaplayici : FaturaHesaplayici {
         val sirket = tarife.sirket(girdi.ilKodu, girdi.dagitimSirketiId)
 
         var kademeBilinmiyor = false
+        var fiyatTahmini = false
         val parcalar = Takvim.aylaraBol(girdi.donemBaslangic, girdi.donemBitis).map { (ay, n) ->
             val limit = tarife.limitSm3(girdi.ilKodu, ay)
             val gunlukLimit = limit?.let { it / ay.lengthOfMonth() }
@@ -34,9 +35,11 @@ class KademeliFaturaHesaplayici : FaturaHesaplayici {
             }
             val parcaKwh = kwh * n / gun
             val k2Fark = tarife.k2FarkTLkWh(ay)
-            val fiyat = girdi.uygulananFiyatTLkWh[ay] ?: sirket?.k1FiyatTLkWh?.get(ay.toString())?.let { k1 ->
+            val fiyat = girdi.uygulananFiyatTLkWh[ay] ?: sirket?.k1Fiyat(ay)?.let { k1 ->
+                // Ayın fiyatı henüz açıklanmadıysa önceki ayınki kullanılır; tutar TAHMINI olur.
+                if (!k1.kesin) fiyatTahmini = true
                 // Limit bilinmiyorsa K1 varsayılır; tutar TAHMINI olarak işaretlenir.
-                if (kademe == Kademe.K2) k2Fark?.let { k1 + it } else k1
+                if (kademe == Kademe.K2) k2Fark?.let { k1.tlKwh + it } else k1.tlKwh
             }
             DonemParcasi(
                 ay = ay,
@@ -55,7 +58,7 @@ class KademeliFaturaHesaplayici : FaturaHesaplayici {
         val fiyatEksik = parcalar.any { it.tutarTL == null }
         val kesinlik = when {
             fiyatEksik -> TutarKesinligi.YOK
-            !kwhBiliniyor || kademeBilinmiyor -> TutarKesinligi.TAHMINI
+            !kwhBiliniyor || kademeBilinmiyor || fiyatTahmini -> TutarKesinligi.TAHMINI
             else -> TutarKesinligi.KESIN
         }
 

@@ -63,7 +63,24 @@ data class DagitimSirketi(
     /** ay ("2026-12") → perakende Kademe-1 birim fiyatı (TL/kWh, ÖTV dahil, KDV hariç) */
     val k1FiyatTLkWh: Map<String, Double> = emptyMap(),
     val kdvOrani: Double = 0.20,
-)
+) {
+    /**
+     * O ayın K1 fiyatı. Ay henüz açıklanmadıysa (ör. dönem Ocak'a taşıyor) en yakın önceki ayın
+     * fiyatı en fazla [EN_FAZLA_DEVIR_AY] ay ileri taşınır ve `kesin = false` döner.
+     */
+    fun k1Fiyat(ay: YearMonth): AylikFiyat? {
+        k1FiyatTLkWh[ay.toString()]?.let { return AylikFiyat(it, kesin = true) }
+        return (1..EN_FAZLA_DEVIR_AY).firstNotNullOfOrNull { geri ->
+            k1FiyatTLkWh[ay.minusMonths(geri.toLong()).toString()]
+        }?.let { AylikFiyat(it, kesin = false) }
+    }
+
+    companion object {
+        const val EN_FAZLA_DEVIR_AY = 3
+    }
+}
+
+data class AylikFiyat(val tlKwh: Double, val kesin: Boolean)
 
 @Serializable
 data class Kurallar(
