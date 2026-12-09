@@ -15,7 +15,7 @@ yalnız bireysel aboneler.
 
 - `data/db`: Room tabloları `abonelik`, `sayac_okumasi`, `fatura` (fatura kolonları `fatura-sablonu.xlsx` ile aynı).
 - `data/tarife`: tarife tablosu; şimdilik APK'ya gömülü dosyadan okunur.
-- `ui/`: Karşılama (il, dağıtım şirketi, okuma günü, ilk okuma), alt gezinmeli **Bu ay / Geçmiş / Ayarlar**, **Okuma ekle**, **Fatura ekle**, **Bilgi**.
+- `ui/`: Karşılama (yalnız il; ardından "son gelen faturanı gir" yönlendirmesi), alt gezinmeli **Bu ay / Geçmiş / Ayarlar**, **Okuma ekle**, **Fatura ekle**, **Bilgi**.
 - `UygulamaKapsayici`: elle bağımlılık enjeksiyonu (Hilt yok).
 
 ## Derleme
@@ -26,7 +26,7 @@ Android Studio (AGP 9.5, JDK 17) ile açın ya da:
 ./gradlew :domain:test :app:assembleDebug
 ```
 
-GitHub Actions her PR'da testleri çalıştırıp debug APK'yı artefakt olarak yükler.
+GitHub Actions iş akışı otomatik çalışmaz; gerektiğinde Actions sekmesinden elle başlatılır (testler + debug APK artefaktı). Derleme normalde yerelde yapılır.
 
 ## Sonraki adımlar
 

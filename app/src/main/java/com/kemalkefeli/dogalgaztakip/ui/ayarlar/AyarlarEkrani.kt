@@ -43,7 +43,6 @@ fun AyarlarEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
         return
     }
     val a = durum.abonelik
-    val sirketler = durum.tarife.sirketler(a.ilKodu)
 
     Column(
         Modifier
@@ -63,26 +62,6 @@ fun AyarlarEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
             yazi = { it.ad },
             onSecildi = { vm.ilSec(it, durum.tarife.sirketler(it.kod)) },
         )
-        if (sirketler.isNotEmpty()) {
-            SecimAlani(
-                etiket = "Dağıtım şirketi",
-                secili = sirketler.find { it.id == a.dagitimSirketiId },
-                secenekler = sirketler,
-                yazi = { it.ad },
-                onSecildi = vm::sirketSec,
-            )
-        }
-        // Metin alanları her tuşta kaydeder; geçersiz değer yok sayılır.
-        var gun by remember(a.id) { mutableStateOf(a.okumaGunu.toString()) }
-        SayiAlani(
-            etiket = "Sayaç okuma günü (1–31)",
-            deger = gun,
-            onDegisti = { yeni ->
-                gun = yeni.filter(Char::isDigit).take(2)
-                gun.toIntOrNull()?.takeIf { it in 1..31 }?.let(vm::okumaGunu)
-            },
-            ondalikli = false,
-        )
         var fiyat by remember(a.id) { mutableStateOf(a.birimFiyatOverrideTLm3?.let { Bicim.sayi(it, 4) }.orEmpty()) }
         SayiAlani(
             etiket = "Birim fiyat (TL/m³, isteğe bağlı)",
@@ -91,7 +70,7 @@ fun AyarlarEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
                 fiyat = yeni
                 if (yeni.isBlank()) vm.birimFiyat(null) else Bicim.sayiCoz(yeni)?.let(vm::birimFiyat)
             },
-            destekMetni = "Boş bırakılırsa dağıtım şirketinin tarifesi kullanılır.",
+            destekMetni = "Boş bırakılırsa ilin tarifesi kullanılır.",
         )
 
         HorizontalDivider()

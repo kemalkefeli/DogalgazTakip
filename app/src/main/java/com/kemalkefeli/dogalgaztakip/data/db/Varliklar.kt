@@ -15,10 +15,14 @@ import java.time.LocalTime
 data class AbonelikEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val ilKodu: Int,
+    /** Sorulmaz; ilde tek şirket varsa otomatik atanır. Kademe hesabına etkisi yok, yalnız fiyat için. */
     val dagitimSirketiId: String?,
     /** Kullanıcı son faturasından girerse (TL/m³); null ise tarife tablosu kullanılır. */
     val birimFiyatOverrideTLm3: Double?,
-    /** Dağıtım şirketinin sayaç okuma günü (1–31), dönem tahmini için. */
+    /**
+     * Kullanılmıyor: okuma günü sabit olmadığı için faturalardan türetiliyor (OkumaDonemi).
+     * Sütun, mevcut kurulumlarda veri kaybı ve şema göçü olmasın diye duruyor; 0 = bilinmiyor.
+     */
     val okumaGunu: Int,
     val olusturma: Instant,
 )

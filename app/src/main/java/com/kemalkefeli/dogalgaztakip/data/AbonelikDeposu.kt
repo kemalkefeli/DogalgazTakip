@@ -15,6 +15,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
+/** Eski şemadan kalan okumaGunu sütunu artık kullanılmıyor; yeni kayıtlarda 0 yazılır. */
+const val OKUMA_GUNU_BILINMIYOR = 0
+
 /** Abonelik, sayaç okumaları ve faturalar için tek giriş noktası. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AbonelikDeposu(private val db: UygulamaVeritabani) {
@@ -29,31 +32,18 @@ class AbonelikDeposu(private val db: UygulamaVeritabani) {
         if (a == null) flowOf(emptyList()) else db.faturaDao().faturalar(a.id)
     }
 
-    /** Karşılama akışının sonunda abonelik ve ilk okuma birlikte yazılır. */
-    suspend fun kurulumuTamamla(
-        ilKodu: Int,
-        dagitimSirketiId: String?,
-        okumaGunu: Int,
-        ilkOkumaTarihi: LocalDate,
-        ilkOkumaSaati: LocalTime?,
-        ilkEndeks: Double,
-    ) = db.withTransaction {
-        val id = db.abonelikDao().ekle(
+    /**
+     * Karşılama akışı yalnız ili sorar. Okuma günü sorulmaz (faturalardan türetilir,
+     * bkz. OkumaDonemi); ilk sayaç değeri de istenmez, ilk fatura ya da okuma onu getirir.
+     */
+    suspend fun kurulumuTamamla(ilKodu: Int, dagitimSirketiId: String?) {
+        db.abonelikDao().ekle(
             AbonelikEntity(
                 ilKodu = ilKodu,
                 dagitimSirketiId = dagitimSirketiId,
                 birimFiyatOverrideTLm3 = null,
-                okumaGunu = okumaGunu,
+                okumaGunu = OKUMA_GUNU_BILINMIYOR,
                 olusturma = Instant.now(),
-            ),
-        )
-        db.okumaDao().ekle(
-            SayacOkumasiEntity(
-                abonelikId = id,
-                tarih = ilkOkumaTarihi,
-                saat = ilkOkumaSaati,
-                endeksM3 = ilkEndeks,
-                kaynak = OkumaKaynagi.MANUEL,
             ),
         )
     }

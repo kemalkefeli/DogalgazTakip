@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -36,7 +37,7 @@ import java.time.format.TextStyle
  * fatura tahmini hesap motoru adımında, gösterişli göstergeler stil taslağından sonra gelecek.
  */
 @Composable
-fun BuAyEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
+fun BuAyEkrani(ic: PaddingValues, onBilgi: () -> Unit, onFaturaEkle: () -> Unit) {
     val vm = uygulamaViewModel { BuAyViewModel(it.abonelikDeposu, it.tarifeDeposu) }
     val d by vm.durum.collectAsStateWithLifecycle()
 
@@ -67,6 +68,8 @@ fun BuAyEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
             IconButton(onClick = onBilgi) { Icon(Icons.Outlined.Info, contentDescription = "Bilgi") }
         }
 
+        if (!durum.faturaVar) IlkFaturaKarti(onFaturaEkle)
+
         LimitKarti(durum)
 
         Card(Modifier.fillMaxWidth()) {
@@ -82,6 +85,7 @@ fun BuAyEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
                 Satir("Tüketim", durum.tuketimM3?.let { Bicim.sayi(it) + " m³" } ?: "—")
                 Satir("Günlük ortalama", durum.gunlukOrtalamaM3?.let { Bicim.sayi(it) + " m³/gün" } ?: "—")
                 Satir("Dönemdeki okuma", durum.okumaSayisi.toString())
+                Satir("Tahmini sonraki okuma", durum.tahminiSonrakiOkuma?.let { "~" + Bicim.tarih(it) } ?: "—")
             }
         }
 
@@ -94,6 +98,22 @@ fun BuAyEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+        }
+    }
+}
+
+/** İlk açılıştan sonra: dönem başı ve okuma günü ilk faturadan öğrenilir. */
+@Composable
+private fun IlkFaturaKarti(onFaturaEkle: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Son gelen faturanı gir", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Dönem başını ve okuma tarihlerini faturandan öğreniyoruz. Sonra sayacı " +
+                    "\"Okuma\" düğmesiyle istediğin zaman ekleyebilirsin.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(onClick = onFaturaEkle) { Text("Fatura ekle") }
         }
     }
 }

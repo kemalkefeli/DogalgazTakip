@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kemalkefeli.dogalgaztakip.data.AbonelikDeposu
 import com.kemalkefeli.dogalgaztakip.data.tarife.TarifeDeposu
+import com.kemalkefeli.dogalgaztakip.domain.hesap.OkumaDonemi
 import com.kemalkefeli.dogalgaztakip.domain.hesap.Tuketim
 import com.kemalkefeli.dogalgaztakip.domain.model.Iller
 import com.kemalkefeli.dogalgaztakip.domain.model.SayacOkumasi
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
 import java.time.YearMonth
 
 data class BuAyDurumu(
@@ -25,6 +27,10 @@ data class BuAyDurumu(
     /** Bu takvim ayının il limiti (Sm³); tablo yoksa null. */
     val limitSm3: Double?,
     val okumaSayisi: Int,
+    /** Hiç fatura girilmemişse ana ekran "son gelen faturanı gir" diye yönlendirir. */
+    val faturaVar: Boolean,
+    /** Faturaların dönem uzunluklarından tahmin edilen sonraki sayaç okuma tarihi. */
+    val tahminiSonrakiOkuma: LocalDate?,
 )
 
 class BuAyViewModel(
@@ -63,6 +69,10 @@ class BuAyViewModel(
             },
             limitSm3 = tarife.limitSm3(abonelik.ilKodu, ay),
             okumaSayisi = donemOkumalari.size,
+            faturaVar = faturalar.isNotEmpty(),
+            tahminiSonrakiOkuma = OkumaDonemi.tahminiSonrakiOkuma(
+                faturalar.map { OkumaDonemi.Donem(it.donemBaslangic, it.donemBitis) },
+            ),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }

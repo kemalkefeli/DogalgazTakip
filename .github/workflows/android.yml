@@ -1,9 +1,8 @@
 name: Android
 
+# Otomatik tetiklenmez; derlemeyi Kemal yerelde yapıyor. Gerekirse Actions sekmesinden elle çalıştırılır.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

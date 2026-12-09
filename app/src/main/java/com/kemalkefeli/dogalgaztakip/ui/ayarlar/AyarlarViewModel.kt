@@ -48,8 +48,6 @@ class AyarlarViewModel(
         it.copy(ilKodu = il.kod, dagitimSirketiId = sirketler.singleOrNull()?.id)
     }
 
-    fun sirketSec(s: DagitimSirketi) = abonelikDegistir { it.copy(dagitimSirketiId = s.id) }
-    fun okumaGunu(gun: Int) = abonelikDegistir { it.copy(okumaGunu = gun) }
     fun birimFiyat(tlM3: Double?) = abonelikDegistir { it.copy(birimFiyatOverrideTLm3 = tlM3) }
 
     fun bildirimAcik(acik: Boolean) {
