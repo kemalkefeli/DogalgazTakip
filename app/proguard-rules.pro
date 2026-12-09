@@ -1,0 +1,1 @@
+# Şimdilik küçültme kapalı.
