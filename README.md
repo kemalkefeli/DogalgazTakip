@@ -15,7 +15,7 @@ yalnız bireysel aboneler.
 
 - `data/db`: Room tabloları `abonelik`, `sayac_okumasi`, `fatura` (fatura kolonları `fatura-sablonu.xlsx` ile aynı).
 - `data/tarife`: tarife tablosu; şimdilik APK'ya gömülü dosyadan okunur.
-- `ui/`: Karşılama (il, dağıtım şirketi, okuma günü, ilk okuma), alt gezinmeli **Bu ay / Geçmiş / Ayarlar**, **Okuma ekle**, **Fatura ekle**, **Bilgi**.
+- `ui/`: Karşılama (yalnız il; ardından "son gelen faturanı gir" yönlendirmesi), alt gezinmeli **Bu ay / Geçmiş / Ayarlar**, **Okuma ekle**, **Fatura ekle**, **Bilgi**.
 - `UygulamaKapsayici`: elle bağımlılık enjeksiyonu (Hilt yok).
 
 ## Derleme

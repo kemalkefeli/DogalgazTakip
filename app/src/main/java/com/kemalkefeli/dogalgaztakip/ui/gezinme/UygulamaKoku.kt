@@ -123,7 +123,13 @@ private fun AnaGezinme(baslangic: Any) {
                     nav.navigate(BuAyRota) { popUpTo<KarsilamaRota> { inclusive = true } }
                 })
             }
-            composable<BuAyRota> { BuAyEkrani(ic, onBilgi = { nav.navigate(BilgiRota) }) }
+            composable<BuAyRota> {
+                BuAyEkrani(
+                    ic,
+                    onBilgi = { nav.navigate(BilgiRota) },
+                    onFaturaEkle = { nav.navigate(FaturaEkleRota) },
+                )
+            }
             composable<GecmisRota> { GecmisEkrani(ic, onFaturaEkle = { nav.navigate(FaturaEkleRota) }) }
             composable<AyarlarRota> { AyarlarEkrani(ic, onBilgi = { nav.navigate(BilgiRota) }) }
             composable<OkumaEkleRota> { OkumaEkleEkrani(onGeri = { nav.popBackStack() }) }
