@@ -267,9 +267,10 @@ private fun GunlukGrafikKarti(d: BuAyDurumu) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                d.tahmin?.let {
+                // Dönem kartındaki "Günlük ortalama" dönem başından beri; bu yalnız son aralık.
+                seri.lastOrNull()?.let {
                     Text(
-                        "şu an ${Bicim.sayi(it.gunlukHizM3, 1)} m³/gün",
+                        "son iki okuma arası ${Bicim.sayi(it.m3Gun, 1)} m³/gün",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
