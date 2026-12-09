@@ -11,9 +11,12 @@ object Bicim {
     val tr: Locale = Locale.forLanguageTag("tr-TR")
     private val tarihBicimi = DateTimeFormatter.ofPattern("dd.MM.yyyy", tr)
     private val uzunTarih = DateTimeFormatter.ofPattern("d MMMM yyyy", tr)
+    private val kisaTarihBicimi = DateTimeFormatter.ofPattern("d MMM", tr)
     private val saatBicimi = DateTimeFormatter.ofPattern("HH:mm", tr)
 
     fun tarih(d: LocalDate): String = d.format(tarihBicimi)
+    /** "5 Ara" gibi; grafik ve başlık için. */
+    fun kisaTarih(d: LocalDate): String = d.format(kisaTarihBicimi)
     fun uzunTarih(d: LocalDate): String = d.format(uzunTarih)
     fun saat(t: LocalTime): String = t.format(saatBicimi)
 
