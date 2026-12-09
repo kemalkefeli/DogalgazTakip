@@ -26,7 +26,7 @@ Android Studio (AGP 9.5, JDK 17) ile açın ya da:
 ./gradlew :domain:test :app:assembleDebug
 ```
 
-GitHub Actions her PR'da testleri çalıştırıp debug APK'yı artefakt olarak yükler.
+GitHub Actions iş akışı otomatik çalışmaz; gerektiğinde Actions sekmesinden elle başlatılır (testler + debug APK artefaktı). Derleme normalde yerelde yapılır.
 
 ## Sonraki adımlar
 
