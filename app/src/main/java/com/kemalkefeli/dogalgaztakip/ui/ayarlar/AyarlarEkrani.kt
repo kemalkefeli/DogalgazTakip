@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kemalkefeli.dogalgaztakip.domain.model.Iller
-import com.kemalkefeli.dogalgaztakip.ui.ortak.Bicim
 import com.kemalkefeli.dogalgaztakip.ui.ortak.SayiAlani
 import com.kemalkefeli.dogalgaztakip.ui.ortak.SecimAlani
 import com.kemalkefeli.dogalgaztakip.ui.ortak.uygulamaViewModel
@@ -61,16 +60,6 @@ fun AyarlarEkrani(ic: PaddingValues, onBilgi: () -> Unit) {
             secenekler = Iller.alfabetik,
             yazi = { it.ad },
             onSecildi = { vm.ilSec(it, durum.tarife.sirketler(it.kod)) },
-        )
-        var fiyat by remember(a.id) { mutableStateOf(a.birimFiyatOverrideTLm3?.let { Bicim.sayi(it, 4) }.orEmpty()) }
-        SayiAlani(
-            etiket = "Birim fiyat (TL/m³, isteğe bağlı)",
-            deger = fiyat,
-            onDegisti = { yeni ->
-                fiyat = yeni
-                if (yeni.isBlank()) vm.birimFiyat(null) else Bicim.sayiCoz(yeni)?.let(vm::birimFiyat)
-            },
-            destekMetni = "Boş bırakılırsa ilin tarifesi kullanılır.",
         )
 
         HorizontalDivider()
